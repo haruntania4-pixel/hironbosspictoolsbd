@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ছবি টুলস</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 30px auto; padding: 20px; }
+    .box { border: 1px solid #ddd; border-radius: 10px; padding: 20px; }
+    input, button { margin: 8px 0; padding: 10px; width: 100%; }
+    canvas { max-width: 100%; margin-top: 15px; border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>ছবি সাইজ ও PDF টুল</h2>
+    <input type="file" id="imageInput" accept="image/*" />
+    <input type="number" id="width" placeholder="প্রস্থ (px)" />
+    <input type="number" id="height" placeholder="উচ্চতা (px)" />
+    <button onclick="resizeImage()">ছবি রিসাইজ করুন</button>
+    <button onclick="downloadPDF()">PDF তৈরি করুন</button>
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <script>
+    let image = new Image();
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    document.getElementById('imageInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        image.onload = function() {
+          canvas.width = image.width;
+          canvas.height = image.height;
+          ctx.drawImage(image, 0, 0);
+        };
+        image.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function resizeImage() {
+      const width = parseInt(document.getElementById('width').value);
+      const height = parseInt(document.getElementById('height').value);
+      if (!width || !height) return;
+      canvas.width = width;
+      canvas.height = height;
+      ctx.drawImage(image, 0, 0, width, height);
+    }
+
+    function downloadPDF() {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF();
+      const imgData = canvas.toDataURL('image/jpeg');
+      pdf.addImage(imgData, 'JPEG', 10, 10, 180, 120);
+      pdf.save('image.pdf');
+    }
+  </script>
+  <div style="margin-top:20px; font-size:14px; color:#666;">
+    মোবাইল, কম্পিউটার ও ডোমেইনে ব্যবহার উপযোগী সংস্করণ প্রস্তুত।
+  </div>
+</body>
+</html>
